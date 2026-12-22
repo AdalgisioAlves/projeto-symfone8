@@ -16,21 +16,6 @@ class ProcessosRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Processos::class);
     }
-    // //Função que retorna os prcessos e suas movimentações
-    // public function getProcessosComMovimentacoes(): array
-    // {
-    //     $entityManager = $this->getEntityManager();
-    //     $query = $entityManager->createQuery(
-    //         'SELECT m, p
-    //         FROM App\Entity\Processos p
-    //         LEFT JOIN Movimentacoes m WITH m.processo_id = p.id'
-    //     );
-
-    //     $resultado = $query->getResult();
-    //     return $resultado;  
-
-    // }
-
 
    public function getClassesProcesso($value = null): array
    {
@@ -38,17 +23,87 @@ class ProcessosRepository extends ServiceEntityRepository
    }
    public function getSituacoes($value = null): array
    {
-      // Chama a função getTiposSituacao da entidade Processos
       return SituacoesEnum::cases();
    }
 
-   public function getProcessosComMovimentacoes(): array
+   public function getProcessosComMovimentacoes($filtro = null): array
+    {
+        $rs = $this->createQueryBuilder('p')
+        ->leftJoin('p.movimentacoes', 'm')
+        ->orderBy('m.data_movimentacao', 'ASC')
+        ->addSelect('m');  
+        if ($filtro) { 
+            $rs = $this->applyFiltro($rs, $filtro);
+           
+        }
+
+        $rs = $rs->getQuery()              
+                ->getResult();  
+        
+         
+        return $rs ?? [];
+    }
+
+    public function totalProcessosBySituacao(array $filtro = null): array
+    {
+         
+        if($filtro) {
+
+            $rs = $this->createQueryBuilder('p')
+            ->select('COUNT(p.situacao) total, p.situacao')
+            ->groupBy('p.situacao');
+            $rs = $this->applyFiltro($rs, $filtro);
+
+            $rs = $rs->getQuery()
+            ->getResult();
+        }else{
+            $rs = $this->createQueryBuilder('p')
+            ->select('COUNT(p.situacao) total, p.situacao')
+            ->groupBy('p.situacao')
+            ->getQuery()
+            ->getResult();
+        }
+        
+
+        foreach ($rs as $row) {
+            $total = $row['total'];               
+            $result[$row['situacao']->name] = $total ?? 0;    
+            
+        }
+       return $result ?? [];
+    }
+
+    private function applyFiltro($rs, $filtro)
+    {
+        if ($filtro) {
+            foreach ($filtro as $campo => $valor) {
+                if (empty($valor) or $valor === '') {
+                    continue;
+                }
+                switch ($campo) {
+                    case 'situacao':
+                        $rs->andWhere("p.situacao = :situacao")
+                        ->setParameter('situacao', $valor);
+                    break;
+                    case 'parte':
+                         $rs->andWhere("p.autor like :parte")
+                         ->orWhere("p.reu like :parte")
+                        ->setParameter('parte', "%$valor%");
+                    break;
+                    case 'processo':
+                        $rs->andWhere("p.processo = :processo")
+                        ->setParameter('processo', $valor);
+                    break;
+                }
+            }
+        }
+        return $rs;
+    }
+    public function getParteProcesso($value = null): array
     {
         return $this->createQueryBuilder('p')
-            ->leftJoin('p.movimentacoes', 'm')
-            ->orderBy('m.data_movimentacao', 'ASC')
-            ->addSelect('m')
-            ->getQuery()           
+            ->select('p.autor, p.reu')
+            ->getQuery()
             ->getResult();
     }
 }

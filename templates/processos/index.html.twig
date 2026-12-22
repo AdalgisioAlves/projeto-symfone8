@@ -9,35 +9,51 @@
     .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
     .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
 </style>
-    <div class="row justify-content-center">
+    <main class="page" {{ 'data-controller="index processo-detalhes"'|raw }}>
+        <header class="mb-4">
+            <h1>
+                Consulta de processos
+            </h1>
+            <p class="subtitle mb-0">
+                Pesquise e acompanhe processos judiciais de forma rápida e segura.
+            </p>
+        </header>
+        <section class="panel mb-4">
+            <div class="alert alert-info alert-dismissible fade show" role="alert" style="display: none;" data-index-target="alert">
+                <strong>
+                    <span data-index-target="alertMessage"></span>
+                </strong>
 
-        <div class="panel mb-4">
-            <form id="filters" class="row g-3 align-items-end">
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+
+            <form id="filtros" class="row g-3 align-items-end" action="{{ path('busca_processos_filtrado') }}" method="POST" data-turbo="false">
                 <div class="col-lg-4">
+
                     <label class="form-label" for="number">
                         Número do processo
                     </label>
-                    <input class="form-control" id="number" placeholder="Ex.: 0001234-56.2024.8.19.0001"></div>
+                    <input class="form-control" name="processo" placeholder="Ex.: 0001234-56.2024.8.19.0001" data-index-target="numero_processo"></div>
                     <div class="col-lg-4">
                         <label class="form-label" for="party">
                             Parte
                         </label>
-                        <input class="form-control" id="party" placeholder="Nome da parte"></div>
+                        <input class="form-control" id="party" name="parte" placeholder="Nome da parte" data-index-target="nome_parte"></div>
                         <div class="col-lg-2">
                             <label class="form-label" for="status">
                                 Situação
                             </label>
-                            <select class="form-select" id="status">
+                            <select class="form-select" id="status" data-index-target="situacao" name="situacao">
                                 <option value="">
                                     Todas
                                 </option>
-                                <option>
+                                <option value="Em andamento">
                                     Em andamento
                                 </option>
-                                <option>
+                                <option value="Aguardando ato">
                                     Aguardando ato
                                 </option>
-                                <option>
+                                <option value="Baixado">
                                     Baixado
                                 </option>
                             </select>
@@ -47,13 +63,13 @@
                                 <i class="bi bi-search me-1"></i>
                                 Buscar
                             </button>
-                            <button class="btn btn-link p-0 text-nowrap" type="button" id="clear">
+                            <button class="btn btn-link p-0 text-nowrap" type="button" data-action="click->index#limpar">
                                 Limpar
                             </button>
                         </div>
                     </form>
-                </div>
-                <div class="row g-3 mb-4" aria-label="Indicadores">
+                </section>
+                <section class="row g-3 mb-4" aria-label="Indicadores">
                     <div class="col-sm-6 col-xl-3">
                         <div class="stat">
                             <span class="stat-icon">
@@ -61,7 +77,7 @@
                             </span>
                             <div>
                                 <strong id="total">
-                                   {{ processos|length }}
+                                    {{ processos|length }}
                                 </strong>
                                 <small>
                                     Processos encontrados
@@ -76,7 +92,7 @@
                             </span>
                             <div>
                                 <strong id="ongoing">
-                                    0
+                                    {{ total_processos['EM_ANDAMENTO'] ?? 0 }}
                                 </strong>
                                 <small>
                                     Em andamento
@@ -91,7 +107,7 @@
                             </span>
                             <div>
                                 <strong id="waiting">
-                                    0
+                                    {{ total_processos['AGUARDANDO_ATO'] ?? 0 }}
                                 </strong>
                                 <small>
                                     Aguardando ato
@@ -106,7 +122,7 @@
                             </span>
                             <div>
                                 <strong id="closed">
-                                    0
+                                    {{ total_processos['BAIXADO'] ?? 0 }}
                                 </strong>
                                 <small>
                                     Baixados
@@ -114,78 +130,192 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
+                <section class="panel results">
+                    <div class="results-head">
+                        <div>
+                            <strong>
+                                Resultados
+                            </strong>
+                            <small class="ms-1" id="countLabel"></small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <small>
+                                Ordenar por
+                            </small>
+                            <select class="form-select form-select-sm" id="sort" style="width:210px" data-processo-detalhes-target="order">
+                                <option value="recent">
+                                    Última movimentação
+                                </option>
+                                <option value="old">
+                                    Mais antigos
+                                </option>
+                                <option value="number">
+                                    Número do processo
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Processo
+                                    </th>
+                                    <th>
+                                        Partes
+                                    </th>
+                                    <th>
+                                        Classe
+                                    </th>
+                                    <th>
+                                        Situação
+                                    </th>
+                                    <th>
+                                        Última movimentação
+                                    </th>
+                                    <th>
+                                        Ações
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows" data-processo-detalhes-target="tabela">
+                                {% for processo in processos %}
 
-                <div class="mb-3">
-                    <strong>
-                        Resultados da Consulta
-                        {{ processos|length }}
-                        processos
-                    </strong>
-                </div>
-            {# <strong>Resultados da Consulta {{ processos|length }} processos</strong> #}
-            </div>
-            <div class="table">
+                                    {% set classe_css = 'badge-status' %}
 
-                <table class="table table-borderless" id="processos-table" data-controller="indexProcessos">
-                    <thead>
-                        <tr>
-                            <th>
-                                Processo
-                            </th>
-                            <th>
-                                Partes
-                            </th>
-                            <th>
-                                Classe
-                            </th>
-                            <th>
-                                Ultima movimentação
-                            </th>
-                            <th>
-                                Situação
-                            </th>
-                            <th>
-                                Ações
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for processo in processos %}
-                            <tr>
-                                <td>
-                                    {{ processo.processo }}
-                                </td>
-                                <td>
-                                    {{ processo.autor }}
-                                    vs
-                                    {{ processo.reu }}
-                                </td>
-                                <td>
-                                    {{ processo.classe.value }}
-                                </td>
-                                <td>
-                                    {{ processo.getMovimentacoes()[0].getDataMovimentacao() }}
-                                </td>
-                                <td>
-                                    {{ processo.situacao.value }}
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <button class="btn-detail" data-detail="0">
-                                            <i class="bi bi-eye me-1"></i>
-                                            Detalhes
-                                        </button>
-                                        <button class="favorite selected" data-fav="0" aria-label="Alternar favorito">
-                                            <i class="bi bi-star-fill"></i>
-                                        </button>
+                                    {% if processo.situacao.value == 'Em andamento' %}
+                                        {% set classe_css = classe_css ~ ' andamento' %}
+                                    {% elseif processo.situacao.value == 'Baixado' %}
+                                        {% set classe_css = classe_css ~ ' baixado' %}
+                                    {% elseif processo.situacao.value == 'Aguardando ato' %}
+                                        {% set classe_css = classe_css ~ ' aguardando' %}
+                                    {% endif %}
+                                    <tr>
+                                        <td>
+                                            <span class="numero_processo">
+                                                {{ processo.processo }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ processo.autor }}
+                                            vs
+                                            {{ processo.reu }}
+                                        </td>
+                                        <td>
+                                            {{ processo.classe.value }}
+                                        </td>
+                                        <td>
+                                            {{  processo.getMovimentacoes()[0].getDataMovimentacao()|slice(0, 10)}}
+                                        </td>
+                                        <td>
+                                            <span class="{{ classe_css }}">
+                                                ●
+                                                {{ processo.situacao.value }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button class="btn-detail" data-action="processo-detalhes#showDetalhes" data-id="{{ processo.id }}">
+                                                    <i class="bi bi-eye me-1"></i>
+                                                    Detalhes
+                                                </button>
+
+                                                <button class="favorite {% if processo.id in favoritos %}selected{% endif %}" data-fav="0" aria-label="Alternar favorito" data-index-target="favorito" value="{{ processo.id }}" data-action="click->index#setFavorito">
+                                                    <i class="bi bi-star-fill"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="empty" class="empty d-none">
+                        Nenhum processo encontrado para os filtros selecionados.
+                    </div>
+                </section>
+                <div class="modal fade" id="processoDetalhesModal" tabindex="-1" aria-labelledby="processoDetalhesModalTitle" aria-hidden="true" data-processo-detalhes-target="modal">
+                    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title h5 fw-bold font-monospace" id="processoDetalhesModalTitle" data-processo-detalhes-target="title">
+                                    Detalhes do processo
+                                </h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar detalhes"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                {# Estado de carregamento do modal #}
+                                <div class="text-center py-5 d-none" data-processo-detalhes-target="loading" role="status">
+                                    <div class="spinner-border" role="status">
+                                        <span class="visually-hidden">
+                                            Aguarde carregando...
+                                        </span>
                                     </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    {% endblock %}
-    
+
+                                </div>
+
+                                {# Estado de erro do modal #}
+                                <div class="alert alert-danger d-none" role="alert" data-processo-detalhes-target="error">
+                                    <p class="mb-2" data-processo-detalhes-target="errorText"></p>
+                                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold" data-action="click->processo-detalhes#retry">
+                                        Tentar novamente
+                                    </button>
+                                </div>
+
+                                {# Conteúdo do processo #}
+                                <div class="d-none" data-processo-detalhes-target="content">
+                                    <div class="card bg-light border-0 mb-4">
+                                        <div class="card-body">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                                <div>
+                                                    
+                                                    <div class="fw-bold font-monospace fs-5 text-break numero_processo" data-processo-detalhes-target="detalhe_numero_processo"></div>
+                                                </div>
+                                                <span data-processo-detalhes-target="situacaoBadge">  </span>
+                                            </div>
+
+                                            <div class="row g-3 small">
+                                                <div class="col-12 col-sm-6">
+                                                    <div class="text-secondary">
+                                                        Classe
+                                                    </div>
+                                                    <div class="fw-medium" data-processo-detalhes-target="classe"></div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="text-secondary">
+                                                        Partes
+                                                    </div>
+                                                    <div class="fw-semibold text-body-emphasis text-break" data-processo-detalhes-target="partes"></div>
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <div class="text-secondary">
+                                                        Distribuição
+                                                    </div>
+                                                    <div class="fw-medium font-monospace" data-processo-detalhes-target="distribuicao"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h3 class="h6 fw-bold text-body-emphasis mb-3">
+                                        Histórico de movimentações
+                                    </h3>
+                                    <ul class="list-unstyled timeline-list mb-0" data-processo-detalhes-target="movimentacoesList"></ul>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary btn-sm fw-semibold" data-bs-dismiss="modal">
+                                    Fechar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        {% endblock %}
+        

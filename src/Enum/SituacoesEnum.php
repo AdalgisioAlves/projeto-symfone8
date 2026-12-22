@@ -7,8 +7,6 @@ namespace App\Enum;
 enum SituacoesEnum: string
 {
     case EM_ANDAMENTO = 'Em andamento';
-    case CONCLUIDO = 'Concluído';
-    case SUSPENSO = 'Suspenso';
-    case ARQUIVADO = 'Arquivado';
+    case AGUARDANDO_ATO = 'Aguardando ato';
     case BAIXADO = 'Baixado';
 }

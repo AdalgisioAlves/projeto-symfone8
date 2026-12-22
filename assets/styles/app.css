@@ -158,7 +158,7 @@ body {
     background: #f7f8fa
 }
 
-.process-number {
+.numero_processo {
     font-weight: 700;
     color: #293e9e;
     text-decoration: none;
@@ -222,6 +222,118 @@ body {
     padding: 40px;
     text-align: center;
     color: var(--muted)
+}
+#processoDetalhesModal .modal-dialog {
+    width: min(100%, 480px);
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 0 0 auto;
+    transform: translateX(100%);
+}
+
+#processoDetalhesModal.show .modal-dialog {
+    transform: translateX(0);
+}
+
+#processoDetalhesModal .modal-content {
+    height: 100%;
+    border-radius: 0;
+}
+
+#processoDetalhesModal .modal-content {
+    color: #10244c;
+    border: 0;
+    background: #fff;
+}
+
+#processoDetalhesModal .modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #e3e8f0;
+}
+
+#processoDetalhesModal .modal-title {
+    font: 700 16px system-ui, sans-serif !important;
+}
+
+#processoDetalhesModal .modal-body {
+    padding: 24px 20px;
+}
+
+#processoDetalhesModal .card {
+    background: #fff !important;
+    border-bottom: 1px solid #e3e8f0 !important;
+    border-radius: 0;
+}
+
+#processoDetalhesModal .card-body {
+    padding: 0 0 20px;
+}
+
+#processoDetalhesModal .numero_processo {
+    font: 700 16px system-ui, sans-serif !important;
+}
+
+#processoDetalhesModal [data-processo-detalhes-target="situacaoBadge"] {
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: #e2a31b;
+    
+}
+
+#processoDetalhesModal .card .row > div {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+}
+
+#processoDetalhesModal .text-secondary {
+    color: #687895 !important;
+}
+
+#processoDetalhesModal .timeline-list {
+    margin-top: 20px;
+}
+
+#processoDetalhesModal .timeline-list li {
+    position: relative;
+    margin-left: 5px;
+    padding: 0 0 20px 20px;
+    border-left: 1px solid #d5deeb;
+    font-size: 13px;
+}
+
+#processoDetalhesModal .timeline-list li:last-child {
+    border-left-color: transparent;
+}
+
+#processoDetalhesModal .timeline-list li::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid #c5d0e0;
+    border-radius: 50%;
+    background: #fff;
+}
+
+#processoDetalhesModal .timeline-list li:first-child::before {
+    border-color: #10244c;
+    background: #00bad4;
+}
+
+#processoDetalhesModal .timeline-titulo {
+    display: block;
+    font-weight: 700;
+}
+
+#processoDetalhesModal .timeline-data,
+#processoDetalhesModal .timeline-descricao {
+    display: block;
+    color: #687895;
 }
 
 @media(max-width:767px) {
