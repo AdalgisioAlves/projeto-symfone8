@@ -1,0 +1,191 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Consulta de Processos
+{% endblock %}
+
+{% block body %}
+    <style>
+    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
+    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
+</style>
+    <div class="row justify-content-center">
+
+        <div class="panel mb-4">
+            <form id="filters" class="row g-3 align-items-end">
+                <div class="col-lg-4">
+                    <label class="form-label" for="number">
+                        Número do processo
+                    </label>
+                    <input class="form-control" id="number" placeholder="Ex.: 0001234-56.2024.8.19.0001"></div>
+                    <div class="col-lg-4">
+                        <label class="form-label" for="party">
+                            Parte
+                        </label>
+                        <input class="form-control" id="party" placeholder="Nome da parte"></div>
+                        <div class="col-lg-2">
+                            <label class="form-label" for="status">
+                                Situação
+                            </label>
+                            <select class="form-select" id="status">
+                                <option value="">
+                                    Todas
+                                </option>
+                                <option>
+                                    Em andamento
+                                </option>
+                                <option>
+                                    Aguardando ato
+                                </option>
+                                <option>
+                                    Baixado
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2 d-flex gap-2 align-items-center">
+                            <button class="btn btn-primary flex-grow-1" type="submit">
+                                <i class="bi bi-search me-1"></i>
+                                Buscar
+                            </button>
+                            <button class="btn btn-link p-0 text-nowrap" type="button" id="clear">
+                                Limpar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="row g-3 mb-4" aria-label="Indicadores">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat">
+                            <span class="stat-icon">
+                                <i class="bi bi-folder2"></i>
+                            </span>
+                            <div>
+                                <strong id="total">
+                                   {{ processos|length }}
+                                </strong>
+                                <small>
+                                    Processos encontrados
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat">
+                            <span class="stat-icon cyan">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </span>
+                            <div>
+                                <strong id="ongoing">
+                                    0
+                                </strong>
+                                <small>
+                                    Em andamento
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat">
+                            <span class="stat-icon yellow">
+                                <i class="bi bi-hourglass-split"></i>
+                            </span>
+                            <div>
+                                <strong id="waiting">
+                                    0
+                                </strong>
+                                <small>
+                                    Aguardando ato
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat">
+                            <span class="stat-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </span>
+                            <div>
+                                <strong id="closed">
+                                    0
+                                </strong>
+                                <small>
+                                    Baixados
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong>
+                        Resultados da Consulta
+                        {{ processos|length }}
+                        processos
+                    </strong>
+                </div>
+            {# <strong>Resultados da Consulta {{ processos|length }} processos</strong> #}
+            </div>
+            <div class="table">
+
+                <table class="table table-borderless" id="processos-table" data-controller="indexProcessos">
+                    <thead>
+                        <tr>
+                            <th>
+                                Processo
+                            </th>
+                            <th>
+                                Partes
+                            </th>
+                            <th>
+                                Classe
+                            </th>
+                            <th>
+                                Ultima movimentação
+                            </th>
+                            <th>
+                                Situação
+                            </th>
+                            <th>
+                                Ações
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for processo in processos %}
+                            <tr>
+                                <td>
+                                    {{ processo.processo }}
+                                </td>
+                                <td>
+                                    {{ processo.autor }}
+                                    vs
+                                    {{ processo.reu }}
+                                </td>
+                                <td>
+                                    {{ processo.classe.value }}
+                                </td>
+                                <td>
+                                    {{ processo.getMovimentacoes()[0].getDataMovimentacao() }}
+                                </td>
+                                <td>
+                                    {{ processo.situacao.value }}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="btn-detail" data-detail="0">
+                                            <i class="bi bi-eye me-1"></i>
+                                            Detalhes
+                                        </button>
+                                        <button class="favorite selected" data-fav="0" aria-label="Alternar favorito">
+                                            <i class="bi bi-star-fill"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endblock %}
+    
