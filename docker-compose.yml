@@ -1,0 +1,46 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile\Dockerfile
+    container_name: symfony8_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./app:/app
+    environment:
+      DATABASE_URL: "mysql://symfony:symfony@database:3306/processos?serverVersion=8.4.0&charset=utf8mb4"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - symfony_net
+
+  database:
+    image: mysql:8.4
+    container_name: symfony8_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: processos
+      MYSQL_USER: symfony
+      MYSQL_PASSWORD: symfony
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3309:3309"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - symfony_net
+
+volumes:
+  mysql_data:
+
+networks:
+  symfony_net:
+    driver: bridge
