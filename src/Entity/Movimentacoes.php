@@ -45,7 +45,7 @@ class Movimentacoes
     public function getDataMovimentacao(): ?string
     {
         //formata a data de movimentação para exibição
-        return $this->data_movimentacao ? $this->data_movimentacao->format('d/m/Y H:i:s') : null;
+        return $this->data_movimentacao ? $this->data_movimentacao->format('d/m/Y') : null;
     }
 
     public function setDataMovimentacao(\DateTime $data_movimentacao): static

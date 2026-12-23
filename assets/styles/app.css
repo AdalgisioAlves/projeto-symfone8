@@ -21,6 +21,8 @@ body {
 
 .navbar-nav .nav-link.active {
     color: white !important;
+    background-color: #1d4e7a;
+    border-radius: 6px;
 }
 
 .navbar-nav .nav-link:hover {

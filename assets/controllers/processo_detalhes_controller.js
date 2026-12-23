@@ -59,17 +59,6 @@ export default class extends Controller {
             .then(response => response.json())
             .then(data => {
 
-
-                /**
-                 * ['movimentacoes' => $movimentacoes, 
-                        'processo' => [
-                        'numero' => $processo->getProcesso(),
-                        'situacao' => $processo->getSituacao(),
-                        'parte' => $processo->getReu() . ' / ' . $processo->getAutor(),
-                        'classe' => $processo->getClasse(),
-                    ]]
-                 */
-
                 const movimentacoes = data.movimentacoes;
                 const processo = data.processo;
 

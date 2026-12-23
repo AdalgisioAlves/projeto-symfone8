@@ -7,103 +7,136 @@ use App\Enum\ClassesEnum;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Enum\SituacoesEnum;
+use App\Traits\TraitUtils;
+use App\Entity\Favoritos;
+
 /**
  * @extends ServiceEntityRepository<Processos>
  */
 class ProcessosRepository extends ServiceEntityRepository
 {
+    use TraitUtils;
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Processos::class);
     }
 
-   public function getClassesProcesso($value = null): array
-   {
-       return ClassesEnum::cases();
-   }
-   public function getSituacoes($value = null): array
-   {
-      return SituacoesEnum::cases();
-   }
+    public function getClassesProcesso($value = null): array
+    {
+        return ClassesEnum::cases();
+    }
+    public function getSituacoes($value = null): array
+    {
+        return SituacoesEnum::cases();
+    }
 
-   public function getProcessosComMovimentacoes($filtro = null): array
+    /**
+     * Retorna todos os processos com suas movimentações
+     * Aplica filtros opcionais fornecidos no array $filtro
+     */  
+    public function getProcessosComMovimentacoes($filtro = null): array
     {
         $rs = $this->createQueryBuilder('p')
-        ->leftJoin('p.movimentacoes', 'm')
-        ->orderBy('m.data_movimentacao', 'ASC')
-        ->addSelect('m');  
-        if ($filtro) { 
-            $rs = $this->applyFiltro($rs, $filtro);
-           
+            ->leftJoin('p.movimentacoes', 'm');
+        if (! empty($filtro['favorito'])) {
+            $rs->innerJoin(
+                Favoritos::class,
+                'fav',
+                'WITH',
+                'fav.processo_id = p.id'
+            );
         }
+        if ($filtro['order'] ?? false) {
+            if ($filtro['order'] == 'novo') {
+                $rs->orderBy('m.data_movimentacao', 'DESC');
+            } elseif ($filtro['order'] == 'antigo') {
+                $rs->orderBy('m.data_movimentacao', 'ASC');
+            } elseif ($filtro['order'] == 'number') {
+                $rs->orderBy('p.processo', 'ASC');
+            }
+        }
+        $rs->orderBy('m.data_movimentacao', 'ASC')
+            ->addSelect('m');
+        if ($filtro) {
+            $rs = $this->applyFiltro($rs, $filtro);
+        }
+        // dd($rs->getQuery()->getSQL());
+        $rs = $rs->getQuery()
+            ->getResult();
 
-        $rs = $rs->getQuery()              
-                ->getResult();  
-        
-         
         return $rs ?? [];
     }
 
+    /**
+     * Retorna o total de processos agrupados por situação
+     */
     public function totalProcessosBySituacao(array $filtro = null): array
     {
-         
-        if($filtro) {
+
+        if ($filtro) {
 
             $rs = $this->createQueryBuilder('p')
-            ->select('COUNT(p.situacao) total, p.situacao')
-            ->groupBy('p.situacao');
+                ->select(' COUNT(p.situacao) total, p.situacao');
+            if (! empty($filtro['favorito'])) {
+                $rs->innerJoin(
+                    Favoritos::class,
+                    'fav',
+                    'WITH',
+                    'fav.processo_id = p.id'
+                );
+            }
+            $rs->groupBy('p.situacao');
             $rs = $this->applyFiltro($rs, $filtro);
-
             $rs = $rs->getQuery()
-            ->getResult();
-        }else{
+                ->getResult();
+        } else {
             $rs = $this->createQueryBuilder('p')
-            ->select('COUNT(p.situacao) total, p.situacao')
-            ->groupBy('p.situacao')
-            ->getQuery()
-            ->getResult();
+                ->select('COUNT(p.situacao) total, p.situacao')
+                ->groupBy('p.situacao')
+                ->getQuery()
+                ->getResult();
         }
-        
 
+        $situacoes = ['AGUARDANDO_ATO','BAIXADO','EM_ANDAMENTO'];
+
+      
         foreach ($rs as $row) {
-            $total = $row['total'];               
-            $result[$row['situacao']->name] = $total ?? 0;    
+            $result[$row['situacao']->name] = $row['total'];
+        }
+
+        foreach ($situacoes as $key => $value) {
+                if(empty($result[$value]) ){
+                    $result[$value] = 0;
+                }                
             
         }
-       return $result ?? [];
+
+     
+        return $result ?? [];
     }
 
-    private function applyFiltro($rs, $filtro)
-    {
-        if ($filtro) {
-            foreach ($filtro as $campo => $valor) {
-                if (empty($valor) or $valor === '') {
-                    continue;
-                }
-                switch ($campo) {
-                    case 'situacao':
-                        $rs->andWhere("p.situacao = :situacao")
-                        ->setParameter('situacao', $valor);
-                    break;
-                    case 'parte':
-                         $rs->andWhere("p.autor like :parte")
-                         ->orWhere("p.reu like :parte")
-                        ->setParameter('parte', "%$valor%");
-                    break;
-                    case 'processo':
-                        $rs->andWhere("p.processo = :processo")
-                        ->setParameter('processo', $valor);
-                    break;
-                }
-            }
-        }
-        return $rs;
-    }
     public function getParteProcesso($value = null): array
     {
         return $this->createQueryBuilder('p')
             ->select('p.autor, p.reu')
             ->getQuery()
             ->getResult();
+    }
+
+
+    /** 
+     * Retorna todos os processos filtrados de acordo com os critérios fornecidos
+     * Recebe um suário e retorna os processos filtrados de acordo com os critérios fornecidos
+     * 
+     */
+    public function getProcessosFiltrados($filtro = null): array
+    {
+        $rs = $this->createQueryBuilder('p');
+        if ($filtro) {
+            $rs = $this->applyFiltro($rs, $filtro);
+        }
+        $rs = $rs->getQuery()
+            ->getResult();
+        return $rs ?? [];
     }
 }

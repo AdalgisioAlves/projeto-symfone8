@@ -9,9 +9,9 @@ import { Modal } from 'bootstrap';
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = [
-        'numero_processo', 'nome_parte', 'situacao','numero', 'situacaoBadge', 'parte', 'classe', 'movimentacoesList',
-        'tabela', 'order', 'favorito', 'alert', 'alertMessage', 'processoDetalhesModal', 'loading', 'error', 'errorText', 'content',
-        'classe', 'partes', 'situacao_detalhe','distribuicao'
+        'numero_processo', 'nome_parte', 'situacao', 'classe',
+        'tabela', 'order', 'favorito', 'alert', 'alertMessage',
+        'classe', 'totalProcessos', 'totalEmAndamento', 'totalAguardandoAto', 'totalBaixados'
     ];
     initialize() {
         // Called once when the controller is first instantiated (per element)
@@ -28,7 +28,11 @@ export default class extends Controller {
         // Here you can add event listeners on the element or target elements,
         // add or remove classes, attributes, dispatch custom events, etc.
         // this.fooTarget.addEventListener('click', this._fooBar)
+
+
     }
+
+
 
     // Add custom controller actions here
     // fooBar() { this.fooTarget.classList.toggle(this.bazClass) }
@@ -41,8 +45,112 @@ export default class extends Controller {
         // this.fooTarget.removeEventListener('click', this._fooBar)
     }
 
+    /*
+     * Aplica os filtros de busca aos campos do formulário
+     * E atualiza o conteúdo da tabela de resultados
+     * Pega os filtros de busca atuais do formulário 
+     */
+    async atualizarTabela() {
+        let filtros = this.getFiltros();
+        let data = await this.fetchData('POST', filtros, '/busca-processos-filtrado');
+        let tabelaHTML = this.geraTabelaHTML(data.processos, data.favoritos);
+        this.tabelaTarget.innerHTML = tabelaHTML;
+        this.atualizaPai(data.total_processos);
 
-    setFavorito(event) {
+
+
+    }
+    /**
+     * executa uma requisição ao backend para buscar processos com base nos filtros atuais
+     */
+    async fetchData(METHOD = 'POST', BODY = null, URL) {
+
+        try {
+            const response = await fetch(URL, {
+                method: METHOD,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(BODY)
+            });
+            const data = await response.json();
+            if (response.ok) {
+                return data;
+            } else {
+                return Promise.reject(data.message);
+            }
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    }
+
+    atualizaPai(totais) {
+
+        console.log(totais)
+        this.totalEmAndamentoTarget.textContent = totais.EM_ANDAMENTO ? totais.EM_ANDAMENTO : 0;
+        this.totalAguardandoAtoTarget.textContent = totais.AGUARDANDO_ATO ? totais.AGUARDANDO_ATO : 0;
+        this.totalBaixadosTarget.textContent = totais.BAIXADO ? totais.BAIXADO : 0;
+        this.totalProcessosTarget.textContent = totais.PROCESSOS;
+
+
+    }
+
+    geraTabelaHTML(processos, favoritos) {
+        let html = '';
+
+        processos.forEach(processo => {
+
+
+
+            let situacaoClass = 'badge-status';
+            if (processo.situacao === 'EM_ANDAMENTO') {
+                situacaoClass += ' andamento';
+            } else if (processo.situacao === 'BAIXADO') {
+                situacaoClass += ' baixado';
+            } else if (processo.situacao === 'AGUARDANDO_ATO') {
+                situacaoClass += ' aguardando';
+            }
+            const btnDetailHTML = `<button class="btn-detail" data-action="processo-detalhes#showDetalhes" data-id="\${processo.id}">
+                                    <i class="bi bi-eye me-1"></i>
+                                    Detalhes
+                                </button>`;
+            html += `<tr>
+                        <td class="numero_processo">${processo.numero_processo}</td>
+                        <td>${processo.partes}</td>
+                        <td class="situacao"><span class="${situacaoClass}">● ${processo.situacao}</span></td>
+                        <td>${processo.classe}</td>
+                        <td>${processo.ultima_movimentacao ?? ''}</td>
+                        <td>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <button class="btn-detail" data-action="processo-detalhes#showDetalhes" data-id="${processo.id}">
+                                                                <i class="bi bi-eye me-1"></i>
+                                                                Detalhes
+                                                            </button>
+
+                                                            <button class="favorite ${favoritos.includes(processo.id) ? 'selected' : ''}" data-fav="0" aria-label="Alternar favorito" data-index-target="favorito" value="${processo.id}" data-action="click->index#setFavorito">
+                                                                <i class="bi bi-star-fill"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                     </tr>`;
+        });
+        return html;
+    }
+    /**
+     * Buscar filtros de busca atuais do formulário
+     * @returns 
+     */
+    getFiltros() {
+        return {
+            numero_processo: this.numero_processoTarget.value,
+            nome_parte: this.nome_parteTarget.value,
+            situacao: this.situacaoTarget.value,
+            order: this.orderTarget.value
+        };
+
+    }
+
+    async setFavorito(event) {
         const button = event.currentTarget;
         const favoritoId = button.value;
 
@@ -51,30 +159,17 @@ export default class extends Controller {
         } else {
             var url = '/salvar-favorito';
         }
+
         // Salvar favorito via requisição ao backend ou deletar favorito se já estiver marcado como favorito
 
-        fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ 'favoritoId': favoritoId, usuario: 'Admin Admin' })
-        })
-            .then(response => response.json())
-            .then(data => {
-                // Aqui você pode adicionar lógica para atualizar a interface do usuário se necessário
-                if (data.success) {
-                    this.alertTarget.style.display = 'block';
-                    this.alertMessageTarget.textContent = data.message;
-                } else {
-                    this.alertTarget.style.display = 'block';
-                    this.alertMessageTarget.textContent = data.message;
-                }
-            })
-            .catch(error => {
-                this.alertTarget.style.display = 'block';
-                this.alertMessageTarget.textContent = 'Erro ao salvar ou remover favorito: ' + error;
-            });
+        try {
+            let response = await this.fetchData('POST', { 'favoritoId': favoritoId, usuario: 'Admin Admin' }, url);
+            this.alertTarget.style.display = 'block';
+            this.alertMessageTarget.textContent = response.message;
+        } catch (error) {
+            this.alertTarget.style.display = 'block';
+            this.alertMessageTarget.textContent = 'Erro ao salvar ou remover favorito: ' + error;
+        }
 
     }
 

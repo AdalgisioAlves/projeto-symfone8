@@ -8,11 +8,12 @@ use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\ProcessosRepository;
 use Symfony\Component\HttpFoundation\Request;
 use App\Repository\FavoritosRepository;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class ProcessosController extends AbstractController
 {
     #[Route('/', name: 'index_processos')]
-    public function index(ProcessosRepository $processosRepository, FavoritosRepository $favoritosRepository): Response
+    public function index(ProcessosRepository $processosRepository, FavoritosRepository $favoritosRepository, string $usuario = 'Admin Admin'): Response
     {
         // dd($favoritosRepository->getFavoritosByUsuario('Admin Admin'));
         return $this->render('processos/index.html.twig', [
@@ -21,30 +22,68 @@ final class ProcessosController extends AbstractController
             'classes_processo' => $processosRepository->getClassesProcesso(),
             'situacoes' => $processosRepository->getSituacoes(),
             'total_processos' => $processosRepository->totalProcessosBySituacao(),
-            'favoritos' => $favoritosRepository->getFavoritosByUsuario('Admin Admin')
+            'favoritos' => $favoritosRepository->getFavoritosByUsuario($usuario)
         ]);
     }
 
-    #[Route('/busca-processos-filtrado', name: 'busca_processos_filtrado', methods: ['POST'])]
-    public function buscaProcessosFiltrado(ProcessosRepository $processosRepository, FavoritosRepository $favoritosRepository, Request $request): Response
+    
+    #[Route('/favoritos', name: 'index_processos_favoritos', methods: ['GET'])]
+    public function indexFavoritos(ProcessosRepository $processosRepository, FavoritosRepository $favoritosRepository, string $usuario = 'Admin Admin'): Response
     {
-        $data = $request->request->all();
-
+        // dd($favoritosRepository->getFavoritosByUsuario('Admin Admin'));
         $filtro = [
-            'situacao' => $data['situacao'] ?? '',
-            'processo' => $data['processo'] ?? '',
-            'parte' => $data['parte'] ?? '',
-            'order' => $data['order'] ?? ''
+            'favorito' => true,
+            'usuario' => $usuario
         ];
-
+        // dd($filtro);
         return $this->render('processos/index.html.twig', [
             'controller_name' => 'ProcessosController',
             'processos' => $processosRepository->getProcessosComMovimentacoes($filtro),
             'classes_processo' => $processosRepository->getClassesProcesso(),
             'situacoes' => $processosRepository->getSituacoes(),
             'total_processos' => $processosRepository->totalProcessosBySituacao($filtro),
-            'favoritos' => $favoritosRepository->getFavoritosByUsuario('Admin Admin')
+            'favoritos' => $favoritosRepository->getFavoritosByUsuario($usuario)
         ]);
+    }
+
+    #[Route('/busca-processos-filtrado', name: 'busca_processos_filtrado', methods: ['POST'])]
+    public function buscaProcessosFiltrado(ProcessosRepository $processosRepository, FavoritosRepository $favoritosRepository, Request $request): Response
+    {
+        $data =  $request->getPayload()->all();
+
+        $filtro = [
+            'situacao' => $data['situacao'] ?? '',
+            'processo' => $data['processo'] ?? '',
+            'parte' => $data['parte'] ?? '',
+            'order' => $data['order'] ?? '',
+            'favorito' => $data['favorito'] ?? ''
+        ];
+        $rs  = $processosRepository->getProcessosComMovimentacoes($filtro);
+        $processos = array_map(static fn ($p) => [
+            'numero_processo' => $p->getProcesso(),
+            'partes' => $p->getAutor() . ' / ' . $p->getReu(),
+            'situacao' => $p->getSituacao()->value,
+            'classe' => $p->getClasse()->value,
+            'ultima_movimentacao' => $p->getMovimentacoes()[0]->getDataMovimentacao() ?? null
+        ], $rs);
+        $totais = $processosRepository->totalProcessosBySituacao($filtro);
+        $totais['PROCESSOS'] = count($processos);
+        return new JsonResponse([
+            'processos' => $processos,
+            'classes_processo' => $processosRepository->getClassesProcesso(),
+            'situacoes' => $processosRepository->getSituacoes(),
+            'total_processos' => $totais,
+            'favoritos' => $favoritosRepository->getFavoritosByUsuario('Admin Admin'),
+        ]); 
+
+        // return $this->render('processos/index.html.twig', [
+        //     'controller_name' => 'ProcessosController',
+        //     'processos' => $processosRepository->getProcessosComMovimentacoes($filtro),
+        //     'classes_processo' => $processosRepository->getClassesProcesso(),
+        //     'situacoes' => $processosRepository->getSituacoes(),
+        //     'total_processos' => $processosRepository->totalProcessosBySituacao($filtro),
+        //     'favoritos' => $favoritosRepository->getFavoritosByUsuario('Admin Admin')
+        // ]);
     }
 
     /**
@@ -77,4 +116,6 @@ final class ProcessosController extends AbstractController
             'data_distribuicao' => $processo->getDataInicio()?? '',
         ]]);
     }
+
+
 }

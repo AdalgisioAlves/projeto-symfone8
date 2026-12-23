@@ -11,13 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class FavoritosController extends AbstractController
 {
-    #[Route('/favoritos', name: 'app_favoritos')]
-    public function index(): Response
-    {
-        return $this->render('favoritos/index.html.twig', [
-            'controller_name' => 'FavoritosController',
-        ]);
-    }
+   
 
      //Salvar favorito, recebe o id do processo que será marcado como favorito e usuário logado (se aplicável)
     #[Route('/salvar-favorito', name: 'salvar_favorito', methods: ['POST'])]

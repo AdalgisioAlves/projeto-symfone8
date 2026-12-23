@@ -18,7 +18,7 @@ class Favoritos
 
     #[ORM\Column]
     private ?int $processo_id = null;
-
+    
     public function getId(): ?int
     {
         return $this->id;
