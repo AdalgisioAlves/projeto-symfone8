@@ -35,7 +35,13 @@ class FavoritosRepository extends ServiceEntityRepository
    //salvar favorito
    public function save(array $favorito): array
    {
-        $novoFavorito = new Favoritos();
+        $novoFavorito = $this->findOneBy([
+            'processo_id' => $favorito['processo'],
+            'usuario' => $favorito['usuario']
+        ]);
+        if (!$novoFavorito) {
+            $novoFavorito = new Favoritos();
+        }
         $novoFavorito->setUsuario($favorito['usuario']);
         $novoFavorito->setProcessoId($favorito['processo']);
 

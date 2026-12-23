@@ -92,15 +92,12 @@ export default class extends Controller {
         this.totalBaixadosTarget.textContent = totais.BAIXADO ? totais.BAIXADO : 0;
         this.totalProcessosTarget.textContent = totais.PROCESSOS;
 
-
     }
 
     geraTabelaHTML(processos, favoritos) {
         let html = '';
 
         processos.forEach(processo => {
-
-
 
             let situacaoClass = 'badge-status';
             if (processo.situacao === 'EM_ANDAMENTO') {
@@ -110,10 +107,7 @@ export default class extends Controller {
             } else if (processo.situacao === 'AGUARDANDO_ATO') {
                 situacaoClass += ' aguardando';
             }
-            const btnDetailHTML = `<button class="btn-detail" data-action="processo-detalhes#showDetalhes" data-id="\${processo.id}">
-                                    <i class="bi bi-eye me-1"></i>
-                                    Detalhes
-                                </button>`;
+            
             html += `<tr>
                         <td class="numero_processo">${processo.numero_processo}</td>
                         <td>${processo.partes}</td>
@@ -159,8 +153,6 @@ export default class extends Controller {
         } else {
             var url = '/salvar-favorito';
         }
-
-        // Salvar favorito via requisição ao backend ou deletar favorito se já estiver marcado como favorito
 
         try {
             let response = await this.fetchData('POST', { 'favoritoId': favoritoId, usuario: 'Admin Admin' }, url);

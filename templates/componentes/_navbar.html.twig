@@ -1,44 +1,35 @@
-
-
 {% set rota = app.request.attributes.get('_route') %}
- 
-
 <nav class="navbar navbar-expand-lg navbar-dark  sticky-top">
     <div class="container-fluid" style="max-width:1300px">
         <a class="navbar-brand" href="#">
             <i class="bi bi-bank me-2 fs-4"></i>
-            Portal Jurídico
+            Portal Jurídico 
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav ms-lg-5 me-auto gap-1">
-                <li class="nav-item" >
-                    <a class="nav-link"  href="{{ path('index_processos') }}" >
+                <li class="nav-item " >
+                    <a class="nav-link {{ rota == 'index_processos' ? 'active' : '' }}" href="{{ path('index_processos') }}" {% if rota == 'index_processos' %} aria-current="page" {% endif %}>
                         <i class="bi bi-folder2 me-2"></i>
                         Processos
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link " href="{{ path('index_processos_favoritos', {'usuario': 'Admin Admin'}) }}" >
+                <li class="nav-item " >
+                    <a class="nav-link {{ rota == 'index_processos_favoritos' ? 'active' : '' }}" href="{{ path('index_processos_favoritos', {'usuario': 'Admin Admin'}) }}" {% if rota == 'index_processos_favoritos' %} aria-current="page" {% endif %}>
                         <i class="bi bi-star me-2"></i>
                         Favoritos
                     </a>
                 </li>
             </ul>
+            
             <div class="d-flex align-items-center gap-4 text-white py-2">
-                <i class="bi bi-bell fs-5"></i>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="avatar">
-                        A A
-                    </span>
-                    <span>
-                        Admin Admin
-                    </span>
-                    <i class="bi bi-chevron-down"></i>
-                </div>
+                    <i class="bi bi-bell fs-5"></i>
+                    <div class="d-flex align-items-center gap-2">
+                    <span class="avatar">AA</span><span>Admin Admin</span><i class="bi bi-chevron-down"></i>
+                    </div>
             </div>
         </div>
-    </div>
-</nav>
+    </nav>
+    

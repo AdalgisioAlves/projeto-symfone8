@@ -21,7 +21,7 @@ final class FavoritosController extends AbstractController
          
         $favoritoId = $data['favoritoId'];
         $usuario = $data['usuario'];
-
+        
         $salvar = $favoritosRepository->save(['processo' => $favoritoId, 'usuario' => $usuario]);
         
         if ($salvar) {

@@ -11,7 +11,7 @@ import { Modal } from 'bootstrap';
 export default class extends Controller {
     static targets = [
         'loading', 'content', 'detalhe_numero_processo', 'situacaoBadge',
-        'partes', 'classe', 'movimentacoesList','distribuicao'
+        'partes', 'classe', 'movimentacoesList','distribuicao', 'situacao_detalhes'
     ];
     initialize() {
         // Called once when the controller is first instantiated (per element)
@@ -59,8 +59,23 @@ export default class extends Controller {
             .then(response => response.json())
             .then(data => {
 
+
                 const movimentacoes = data.movimentacoes;
                 const processo = data.processo;
+                let classe_css = 'badge-status';
+                console.log(classe_css);
+                 if (processo.situacao == 'Em andamento') {
+                    classe_css += ' andamento';
+                } else if (processo.situacao == 'Baixado') {
+                    classe_css += ' baixado';
+                } else if (processo.situacao == 'Aguardando ato') {
+                    classe_css += ' aguardando';
+                }
+                
+
+                let situacao_elemento = '<span class="' + classe_css + '"> ● ' + processo.situacao + '</span>';
+               
+                console.log(processo.situacao);
 
                 this.loadingTarget.classList.add('d-none');
                 // Preencher os detalhes do processo no modal
@@ -69,6 +84,7 @@ export default class extends Controller {
                 this.partesTarget.textContent = processo.parte;
                 this.classeTarget.textContent = processo.classe;
                 this.distribuicaoTarget.textContent = processo.data_distribuicao;
+                this.situacao_detalhesTarget.innerHTML = situacao_elemento;
                 this.contentTarget.classList.remove('d-none');
                 this.movimentacoesListTarget.innerHTML = '';
 

@@ -10,7 +10,9 @@ body {
 .text-white {
     color: white !important;
 }
-
+.active {
+    background-color: rgb(44, 58, 187) !important;
+}
 .navbar-brand {
     color: white !important;
 }
@@ -337,7 +339,16 @@ body {
     display: block;
     color: #687895;
 }
-
+.avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #c9f3ff;
+            color: #173252;
+            display: grid;
+            place-items: center;
+            font-weight: 700
+        }
 @media(max-width:767px) {
     .page {
         padding: 28px 14px

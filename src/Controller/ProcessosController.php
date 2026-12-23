@@ -52,16 +52,16 @@ final class ProcessosController extends AbstractController
         $data =  $request->getPayload()->all();
 
         $filtro = [
-            'situacao' => $data['situacao'] ?? '',
-            'processo' => $data['processo'] ?? '',
+            'processo' => $data['numero_processo'] ?? '',
             'parte' => $data['parte'] ?? '',
-            'order' => $data['order'] ?? '',
-            'favorito' => $data['favorito'] ?? ''
+            'order' => $data['order'] ?? '',            
+            'situacao' => $data['situacao'] ?? ''
         ];
         $rs  = $processosRepository->getProcessosComMovimentacoes($filtro);
         $processos = array_map(static fn ($p) => [
+            'id' => $p->getId(),
             'numero_processo' => $p->getProcesso(),
-            'partes' => $p->getAutor() . ' / ' . $p->getReu(),
+            'partes' => $p->getAutor() . ' X ' . $p->getReu(),
             'situacao' => $p->getSituacao()->value,
             'classe' => $p->getClasse()->value,
             'ultima_movimentacao' => $p->getMovimentacoes()[0]->getDataMovimentacao() ?? null
@@ -76,14 +76,7 @@ final class ProcessosController extends AbstractController
             'favoritos' => $favoritosRepository->getFavoritosByUsuario('Admin Admin'),
         ]); 
 
-        // return $this->render('processos/index.html.twig', [
-        //     'controller_name' => 'ProcessosController',
-        //     'processos' => $processosRepository->getProcessosComMovimentacoes($filtro),
-        //     'classes_processo' => $processosRepository->getClassesProcesso(),
-        //     'situacoes' => $processosRepository->getSituacoes(),
-        //     'total_processos' => $processosRepository->totalProcessosBySituacao($filtro),
-        //     'favoritos' => $favoritosRepository->getFavoritosByUsuario('Admin Admin')
-        // ]);
+        
     }
 
     /**
@@ -111,7 +104,7 @@ final class ProcessosController extends AbstractController
             'processo' => [
             'numero' => $processo->getProcesso(),
             'situacao' => $processo->getSituacao(),
-            'parte' => $processo->getReu() . ' / ' . $processo->getAutor(),
+            'parte' => $processo->getReu() . ' X ' . $processo->getAutor(),
             'classe' => $processo->getClasse(),
             'data_distribuicao' => $processo->getDataInicio()?? '',
         ]]);
