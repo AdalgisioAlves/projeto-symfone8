@@ -102,11 +102,13 @@ final class ProcessosController extends AbstractController
         }
         return $this->json(['movimentacoes' => $movimentacoes, 
             'processo' => [
+            'processo_id' => $processo->getId(),
             'numero' => $processo->getProcesso(),
             'situacao' => $processo->getSituacao(),
             'parte' => $processo->getReu() . ' X ' . $processo->getAutor(),
             'classe' => $processo->getClasse(),
             'data_distribuicao' => $processo->getDataInicio()?? '',
+            'favorito' => $processosRepository->getFavoritoById($processo->getId()) ?? false,
         ]]);
     }
 

@@ -80,7 +80,7 @@ export default class extends Controller {
                 this.loadingTarget.classList.add('d-none');
                 // Preencher os detalhes do processo no modal
                 this.detalhe_numero_processoTarget.textContent = processo.numero;
-                this.situacaoBadgeTarget.innerHTML = '<i class="bi bi-star-fill selected"></i>';
+                this.situacaoBadgeTarget.innerHTML =  '<button class="favorite ' + (processo.favorito ? 'selected' : '') + ' " value="' + processo.processo_id + '" data-action="click->index#setFavorito"><i class="bi bi-star-fill"></i></button>';
                 this.partesTarget.textContent = processo.parte;
                 this.classeTarget.textContent = processo.classe;
                 this.distribuicaoTarget.textContent = processo.data_distribuicao;

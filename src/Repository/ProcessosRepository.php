@@ -139,4 +139,11 @@ class ProcessosRepository extends ServiceEntityRepository
             ->getResult();
         return $rs ?? [];
     }
+
+    public function getFavoritoById(int $processoId ): bool
+    {
+        $favorito = $this->getEntityManager()->getRepository(Favoritos::class)
+            ->findOneBy(['processo_id' => $processoId]);
+        return $favorito !== null;
+    }
 }
