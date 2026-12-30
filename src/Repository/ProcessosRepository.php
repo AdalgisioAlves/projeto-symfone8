@@ -54,9 +54,10 @@ class ProcessosRepository extends ServiceEntityRepository
             } elseif ($filtro['order'] == 'number') {
                 $rs->orderBy('p.processo', 'ASC');
             }
+        }else{
+            $rs->orderBy('m.data_movimentacao', 'DESC')
+                ->addSelect('m');
         }
-        $rs->orderBy('m.data_movimentacao', 'ASC')
-            ->addSelect('m');
         if ($filtro) {
             $rs = $this->applyFiltro($rs, $filtro);
         }
